@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>神秘占卜屋 · Lite v1.4b（极简fallback）</title>
+<style>
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",Arial;margin:16px;background:#f5f5f5;color:#111}
+h1{margin:0 0 8px;font-size:22px}
+small{color:#666}
+.container{max-width:920px;margin:0 auto}
+.box{background:#fff;border:2px solid #111;border-radius:8px;padding:12px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea,button{font-size:14px;padding:8px;border:2px solid #111;border-radius:6px}
+button{background:#fff;font-weight:700;cursor:pointer}
+textarea{width:100%;min-height:240px;white-space:pre-wrap}
+.hidden{display:none}
+.badge{display:inline-block;border:2px solid #111;border-radius:999px;padding:2px 8px;font-weight:700;margin-left:6px}
+</style>
+<div class="container">
+  <h1>神秘占卜屋 <span class="badge">Lite v1.4b</span></h1>
+  <small>极简构建 · 仅娱乐与自我反思</small>
+
+  <div class="box">
+    <div class="row">
+      <label>称呼 <input id="n" placeholder="如：小王" style="width:120px"></label>
+      <label>最近发生 <input id="e" placeholder="如：被领导约谈" style="width:220px"></label>
+      <label>阻碍关键词 <input id="b" placeholder="焦虑/犹豫…" style="width:160px"></label>
+      <label>时间窗口 <select id="w"><option>近三天</option><option>近一周</option><option>近一月</option><option>本季度</option></select></label>
+      <label>语气 <select id="t"><option>现实派（精准）</option><option>温柔鼓励</option><option>神秘诗意</option></select></label>
+      <label>深度 <select id="d"><option>深度</option><option>简洁</option></select></label>
+    </div>
+  </div>
+
+  <div class="box">
+    <b>入口</b>
+    <div class="row" style="margin-top:6px">
+      <button onclick="show('tarot')">塔罗</button>
+      <button onclick="show('lot')">抽签</button>
+      <button onclick="show('astro')">星盘</button>
+      <button onclick="show('bazi')">八字</button>
+      <button onclick="show('liuyao')">六爻</button>
+    </div>
+  </div>
+
+  <div id="tarot" class="box hidden">
+    <div class="row">
+      <label>模式 <select id="tm"><option value="3">三卡阵</option><option value="1">单卡</option></select></label>
+      <label>主题 <select id="tt"><option>综合</option><option>爱情</option><option>事业</option><option>财运</option><option>健康</option></select></label>
+      <input id="tq" placeholder="你的问题（可空）" style="flex:1;min-width:200px">
+      <button onclick="tDraw()">抽牌</button>
+      <button onclick="copy('to')">复制文案</button>
+    </div>
+    <textarea id="to" placeholder="结果"></textarea>
+  </div>
+
+  <div id="lot" class="box hidden">
+    <div class="row">
+      <label>主题 <select id="lt"><option>综合</option><option>爱情</option><option>事业</option><option>财运</option><option>健康</option></select></label>
+      <input id="lq" placeholder="你的问题（可空）" style="flex:1;min-width:200px">
+      <button onclick="lot()">抽一签</button>
+      <button onclick="copy('lo')">复制文案</button>
+    </div>
+    <textarea id="lo" placeholder="结果"></textarea>
+  </div>
+
+  <div id="astro" class="box hidden">
+    <div class="row" id="sg"></div>
+    <div class="row" style="margin-top:6px">
+      <input type="date" id="ad"><input type="time" id="at" value="16:57">
+      <button onclick="astro()">生成解析</button>
+      <button onclick="copy('ao')">复制文案</button>
+    </div>
+    <textarea id="ao"></textarea>
+  </div>
+
+  <div id="bazi" class="box hidden">
+    <div class="row">
+      <input type="date" id="bd"><input type="time" id="bt">
+      <select id="bs"><option>男</option><option>女</option></select>
+      <input id="bp" placeholder="出生地点（可空）" style="flex:1;min-width:160px">
+      <button onclick="bazi()">开始推算</button>
+      <button onclick="copy('bo')">复制文案</button>
+    </div>
+    <textarea id="bo"></textarea>
+  </div>
+
+  <div id="liuyao" class="box hidden">
+    <div class="row">
+      <select id="ly"><option>事业学业</option><option>感情婚姻</option><option>财运理财</option><option>健康状况</option><option>综合运势</option></select>
+      <input id="lq2" style="flex:1;min-width:200px" placeholder="你的问题（可空）">
+      <button onclick="liuyao()">起卦</button>
+      <button onclick="copy('lyo')">复制文案</button>
+    </div>
+    <textarea id="lyo"></textarea>
+  </div>
+
+  <div class="box"><small>© 2025 · 仅娱乐与自我反思 · 可预约 €99 一对一详细解读</small></div>
+</div>
+
+<script>
+function ctx(){return{n:val('n'),e:val('e'),b:val('b'),w:val('w'),t:val('t'),d:val('d')}}
+function val(id){return document.getElementById(id).value.trim()}
+function show(id){['tarot','lot','astro','bazi','liuyao'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+function copy(id){const ta=document.getElementById(id);ta.focus();ta.select();document.execCommand('copy');alert('已复制')}
+function mirror(q){const c=ctx();const a=[];if(c.n)a.push('@'+c.n);if(q)a.push('你在意的是「'+q+'」');if(c.e)a.push('最近发生「'+c.e+'」');if(c.b)a.push('主要阻碍：'+c.b);return a.length?a.join('，')+'。':''}
+function tone(type){const c=ctx();if(type==='self'){if(c.t==='温柔鼓励')return'自检：记录轻松感与身体放松度（0–10）。';if(c.t==='神秘诗意')return'自检：留意巧合出现频率。';return'自检：用0–10评估清晰度/推进度/阻碍感。'}if(type==='affirm'){if(c.t==='温柔鼓励')return'肯定句：我值得、我被支持。';if(c.t==='神秘诗意')return'肯定句：我与节律相合，机缘如期而至。';return'肯定句：我把力气用在关键处，并接受可验证的结果。'}return''}
+function deep(a,b){return ctx().d==='简洁'?b:a}
+function plan(){const w=ctx().w;const base=['把目标写成一句话(≤20字)','25分钟专注块仅做一件事','做1个最小动作并记录数据','联系关键人一次获取下一步','清理5个无关事项','设定截止时间到点即止'];const s=[pick(base),pick(base),pick(base)];return '行动（'+w+'）：\\n· '+[...new Set(s)].join('\\n· ')}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+const TAROT=[['战车','推进、胜利、驾驭冲突','失控或方向偏移'],['正义','公平、因果、做正确的事','不公与偏颇'],['星星','希望、疗愈与愿景','延迟显化'],['太阳','清晰、喜悦与成功','暂时受阻'],['月亮','迷雾、潜意识触动','疑云散去'],['倒吊人','换位、暂停、牺牲','僵持或牺牲过度'],['恋人','选择、亲密、价值一致','摇摆或表里不一'],['命运之轮','转机、周期、好运','停滞或时机不对']];
+function tendency(names){const push=['战车','太阳','命运之轮','正义','恋人'];let s=0;names.forEach(n=>{if(push.includes(n))s++});return s>=1?'推进-执行期':'观察-对齐期'}
+function tDraw(){const m=val('tm'),topic=val('tt'),q=val('tq');const N=m==='1'?1:3;const used=new Set(),names=[];while(names.length<N){const i=Math.floor(Math.random()*TAROT.length);if(used.has(i))continue;used.add(i);names.push(TAROT[i][0])}
+const deepText=['【塔罗深读】主题：'+topic,mirror(q),'牌面：'+names.join('、'),'判断：节奏更接近「'+tendency(names)+'」。','机会：把注意力收拢到1个方向。',plan(),tone('self'),'禁忌：情绪化决策/多头并进。',tone('affirm')].filter(Boolean).join('\\n');document.getElementById('to').value=deep(deepText,'【塔罗速读】'+topic+'｜'+names.join('、'))}
+
+const LOT=['上签','中上','中平','中下'];const LOTTXT=['当断则断','稳扎稳打','风起青萍','未到其时'];
+function lot(){const topic=val('lt'),q=val('lq');const g=pick(LOT),t=pick(LOTTXT);const text=['【抽签】主题：'+topic,mirror(q),'签等：'+g,'签文：'+t,'解读：先做能立刻见回响的小动作。',plan(),tone('self'),tone('affirm')].filter(Boolean).join('\\n');document.getElementById('lo').value=deep(text,'【抽签】'+g+'｜'+t)}
+
+const SIG=['白羊','金牛','双子','巨蟹','狮子','处女','天秤','天蝎','射手','摩羯','水瓶','双鱼'];const CORE={'白羊':'行动即清晰','金牛':'稳定即效率','双子':'沟通生机会','巨蟹':'照顾好自己','狮子':'展示收反馈','处女':'把标准写清','天秤':'先列标准','天蝎':'深入难点','射手':'扩展视野','摩羯':'做周计划','水瓶':'尝试新点子','双鱼':'记录感受'};
+let CUR='白羊';function renderS(){const box=document.getElementById('sg');SIG.forEach(s=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{CUR=s;[...box.children].forEach(x=>x.style.borderColor='');b.style.borderColor='#111'};box.appendChild(b)})}
+function astro(){const d=val('ad'),tm=val('at');const text=['【星盘】'+CUR,(d||tm)?('日期：'+(d||'—')+' 时间：'+(tm||'—')):'','命题：'+CORE[CUR],'机会：把人-事-资源排序，先做能产生回响的小动作。',plan(),tone('self'),tone('affirm')].filter(Boolean).join('\\n');document.getElementById('ao').value=deep(text,'【星盘】'+CUR+'｜'+CORE[CUR])}
+renderS();
+
+function wux(m){if([12,1,2].includes(m))return'水';if([3,4,5].includes(m))return'木';if([6,9].includes(m))return'火';if([7,8].includes(m))return'土';return'金'}
+function bazi(){let m=6;const d=val('bd');if(d){m=parseInt(d.split('-')[1])}const w=wux(m);const text=['【八字·娱乐】'+(d||'')+' '+(val('bt')||'')+' '+val('bs')+' '+(val('bp')||''),'五行倾向：偏'+w,'作息：固定睡眠+专注块','计划：D1-2整理 D3-4执行 D5复盘 D6重复 D7休息',plan(),tone('self'),tone('affirm')].join('\\n');document.getElementById('bo').value=deep(text,'【八字】偏'+w)}
+
+const HEX=[['乾为天','大吉','以阳刚之气开局'],['坤为地','中吉','以包容承载万物'],['水雷屯','小吉','起头难先保活力'],['地天泰','小吉','根基稳则事顺']];
+function liuyao(){const h=pick(HEX);const text=['【六爻】卦名：'+h[0]+'（'+h[1]+'）',mirror(val('lq2')),'象传：'+h[2],'策略：把问题改写为可验证的假设','试验：今天完成一个最小动作',plan(),tone('self'),tone('affirm')].filter(Boolean).join('\\n');document.getElementById('lyo').value=deep(text,'【六爻】'+h[0])}
+</script>
